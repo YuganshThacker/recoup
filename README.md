@@ -1,4 +1,4 @@
-# Recoup — bounded revenue recovery for Indian subscription payments
+# Recoup: bounded revenue recovery for Indian subscription payments
 
 **Razorpay AI Buildathon · Track 03 · AI Revenue Recovery**
 
@@ -18,7 +18,7 @@ topped up on payday. Recoup tells them apart, decides what is worth doing, and
 | **R2** | Does the model beat rules at retry *timing*? | **−21.2 pts** · 95% CI [−33.3, −9.2] · **the model loses** |
 | **R3** | Does the model beat keywords at *reading customers*? | **+12 pts** · McNemar p = 0.0019 · **the model wins** |
 
-The model **loses at timing and wins at understanding.** Not a contradiction —
+The model **loses at timing and wins at understanding.** Not a contradiction:
 it is why the system routes rather than delegates. Rules keep control of
 scheduling; the model handles language, and its output lands as *facts* in a
 context the policy engine already gates.
@@ -31,11 +31,11 @@ moved results *against* the model: **[docs/RESULTS.md](docs/RESULTS.md)**
 
 | live against Razorpay | simulated |
 |---|---|
-| orders, customers, payment links — **50/50 verified server-side** | whether a given retry succeeds |
-| **downtime feed** — 13 live outages, real bank codes, driving a real policy gate | which case hits which outage |
+| orders, customers, payment links: **50/50 verified server-side** | whether a given retry succeeds |
+| **downtime feed**: 13 live outages, real bank codes, driving a real policy gate | which case hits which outage |
 | webhook HMAC verification, forgery rejection, replay dedupe | customer payment behaviour |
-| every model call — 508 real proposals in the committed audit report | inbound delivery (no public URL) |
-| **one full recovery, end to end** — a real failed payment and a real captured one on the same order | the 900-case batch behind R1 |
+| every model call: 508 real proposals in the committed audit report | inbound delivery (no public URL) |
+| **one full recovery, end to end**: a real failed payment and a real captured one on the same order | the 900-case batch behind R1 |
 
 Razorpay's test-mode charge is a dashboard button and **Subscriptions is not
 enabled on this account** (`/v1/subscriptions` → 401), so the real path cannot
@@ -47,11 +47,11 @@ and calling it a debit.
 
 | | question | evidence |
 |---|---|---|
-| **experimental** | Does the recovery strategy work? | R1/R2/R3 — controlled, simulated, reproducible |
+| **experimental** | Does the recovery strategy work? | R1/R2/R3: controlled, simulated, reproducible |
 | **execution** | Can it operate against real payment infrastructure? | one real Razorpay order, `n = 1` |
 
 `/proof` shows the second: a real payment failed with
-`international_transaction_not_allowed` — **a code not in our registry** — which
+`international_transaction_not_allowed` (**a code not in our registry**), which
 the taxonomy classified UNKNOWN and the policy engine refused to retry, and a
 real captured payment on the same order id. Every figure there is confirmed by
 Razorpay.
@@ -74,7 +74,7 @@ flowchart LR
 propose through one interface and are gated identically, so *"the AI did
 something it shouldn't"* is not a failure mode this architecture admits.
 
-Three things the model **cannot** do — not "is prevented from", but *cannot*,
+Three things the model **cannot** do. Not "is prevented from", but *cannot*,
 because the field does not exist in its output schema:
 
 | | mechanism |
@@ -84,7 +84,7 @@ because the field does not exist in its output schema:
 | invent a money action | the action is a closed enum of eight |
 
 Compliance is executable, not prose: RBI's ≥24h pre-debit notice is a lifecycle
-state, the Fair Practices Code's 08:00–19:00 window is a gate computing the
+state, the Fair Practices Code's 08:00 to 19:00 window is a gate computing the
 recipient's local time, and TCCCPR/DLT is why the model never writes copy.
 
 Design decisions and rejected alternatives: **[docs/architecture.md](docs/architecture.md)**
@@ -106,9 +106,9 @@ Design decisions and rejected alternatives: **[docs/architecture.md](docs/archit
 
 Three independent safety layers on one case: schema validation rejecting a
 malformed model output, the deterministic fallback catching it, and a
-contact-hours gate refusing a message outside 08:00–19:00.
+contact-hours gate refusing a message outside 08:00 to 19:00.
 
-`--report` emits one self-contained HTML file — no server, no CDN. A 300-case
+`--report` emits one self-contained HTML file, with no server and no CDN. A 300-case
 run embeds **240 timelines, 2,885 events, 158 refusal traces.**
 
 ## Evidence stack
@@ -130,15 +130,15 @@ Checkable without running anything.
 
 R2 took four attempts; three were refused by the measurement code because too
 many model calls had failed, leaving the "agent" arm mostly deterministic
-fallback — rules against rules, wearing an agent label.
+fallback: rules against rules, wearing an agent label.
 
 | run | call failures | R2 | verdict |
 |---|---|---|---|
-| 1–3 | 84% / 41% / 27% | −0.119 / −0.018 / −0.032 | **VOID** |
+| 1 to 3 | 84% / 41% / 27% | −0.119 / −0.018 / −0.032 | **VOID** |
 | 4 | **11.9%** | **−0.212** | valid |
 
 R3 was expanded from 47 to 153 messages after the first result came back at
-p=0.23, and its baseline was corrected once it turned out to be handicapped —
+p=0.23, and its baseline was corrected once it turned out to be handicapped,
 which moved the effect from +19 to +12. The
 [analysis plan](docs/analysis-plan.md) was pushed **before any batch data
 existed**.
@@ -178,7 +178,7 @@ in 16.6s, against 88 tokens in 2.2s.
 
 ## Docs
 
-- **[RESULTS.md](docs/RESULTS.md)** — every measured outcome, including the unflattering ones
-- **[architecture.md](docs/architecture.md)** — the five layers, decisions, rejected alternatives
-- **[analysis-plan.md](docs/analysis-plan.md)** — pre-registered, pushed before any data
-- **[domain brief](docs/research/2026-08-23-revenue-recovery-domain-brief.md)** — Razorpay error taxonomy, RBI/TRAI/DPDP envelope
+- **[RESULTS.md](docs/RESULTS.md)**: every measured outcome, including the unflattering ones
+- **[architecture.md](docs/architecture.md)**: the five layers, decisions, rejected alternatives
+- **[analysis-plan.md](docs/analysis-plan.md)**: pre-registered, pushed before any data
+- **[domain brief](docs/research/2026-08-23-revenue-recovery-domain-brief.md)**: Razorpay error taxonomy, RBI/TRAI/DPDP envelope
